@@ -1,40 +1,81 @@
 # Cruddy
 
-Cruddy, diminutive of CRUD (create, read, update, delete), is a lightweight web file manager that allows you to create (upload), read (download), update (reupload, move), and delete files and directories. It is written in go and vue.js.
+Cruddy (a diminutive of CRUD: Create, Read, Update, Delete) is a lightweight web file manager that allows you to browse, upload, download, copy, move, and delete files and directories. It is written in Go and Vue.js.
 
-It is designed to easily presentate files and directories in a web interface, without the need of authentication or authorization.
-Authentication is intentionally not part of Cruddy and must be configured upstream (e.g. in Reverse Proxy or Kubernetes Ingress).
-
+Cruddy is designed to easily present and manage files and directories in a web interface without requiring built-in authentication or authorization. Authentication is intentionally out of scope and should be configured upstream (e.g., in a reverse proxy or Kubernetes Ingress).
 
 ## Features
 
-* Create, Read, Update, Delete files and directories
-* Different color schemes
-* Single binary which contains the web server and the frontend
+* Browse directories with breadcrumb navigation
+* Download files
+* Upload files (multi-file selection and drag & drop)
+* Create directories
+* Move files and directories to sibling or parent folders
+* Copy files to sibling or parent folders
+* Delete files and directories
+* Multiple color themes
+* Single binary containing both the web server and the embedded frontend
 
+## Configuration
+
+Cruddy can be configured using environment variables:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CRUDDY_ROOT_DIR` | `./data` | Root directory served by Cruddy |
+| `CRUDDY_PORT` | `4231` | Port the HTTP server listens on |
+| `CRUDDY_API_BASE` | `/api` | Base path for the REST API |
+| `GIN_MODE` | `release` | Gin framework mode (`debug`, `release`, `test`) |
 
 ## Build
 
-Predefined build jobs are written in the `impulsar.yml` file. You can build the project using the following command:
+Predefined build jobs are defined in `impulsar.yml`. You can build the project with:
 
 ```bash
 impulsar build
 ```
 
-If you want to run the Go part with go run ., you must first build and copy the frontend using the following command:
+If you want to run the Go backend directly with `go run .`, first build and copy the frontend into the backend's static directory:
 
 ```bash
 impulsar build-frontend copy
 ```
 
-Then you can run cruddy with `go run .` inside the backend directory.
+Then start Cruddy from the `backend` directory:
 
+```bash
+go run .
+```
 
-## Not yet implemented
+### Docker
 
-* File and directory renaming
-* File and directory moving
-* File and directory creation
+You can also build and run Cruddy using the provided `Dockerfile`:
+
+```bash
+docker build -t cruddy .
+docker run -p 4231:4231 -v /path/to/files:/srv cruddy
+```
+
+## API Endpoints
+
+All endpoints are served under `CRUDDY_API_BASE` (default: `/api`):
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/list?path=<dir>` | List contents of a directory |
+| `GET` | `/download?path=<file>` | Download a file |
+| `POST` | `/upload?path=<file>` | Upload a file (`multipart/form-data`, field `file`) |
+| `POST` | `/mkdir?path=<dir>` | Create a directory |
+| `POST` | `/move?path=<src>&target=<dst>` | Move a file or directory |
+| `POST` | `/copy?path=<src>&target=<dst>` | Copy a file |
+| `POST` | `/delete?path=<item>` | Delete a file or directory |
+
+## Limitations & Not Yet Implemented
+
+* Renaming files and directories via the UI
+* Copying directories (only single files are supported)
+* Choosing arbitrary target directories outside sibling and parent folders in move/copy dialogs
+* Backend path validation (`getFullpathChecked` in `backend/app/api/api.go`) currently returns an empty path for targets that do not exist yet, which affects `upload`, `mkdir`, `move`, and `copy`
 
 ## Screenshot
 
