@@ -73,3 +73,39 @@ export async function backendApiPost(
 
   return null;
 }
+
+export async function backendApiPostForm(
+  actionIdentifier: string,
+  formData: FormData,
+  callbacks?: {
+    onLoad?: (l: boolean) => void;
+    onError?: (e?: Error) => void;
+    onSuccess?: (returnValue: any) => void;
+  },
+): Promise<object | null> {
+  const url = Config.Api.Combine(actionIdentifier);
+
+  callbacks?.onLoad?.(true);
+  callbacks?.onError?.();
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error((await response.text()).substring(0, 500));
+    }
+
+    const returnValue = await response.json();
+    callbacks?.onSuccess?.(returnValue);
+    return returnValue;
+  } catch (e) {
+    callbacks?.onError?.(e as Error);
+  } finally {
+    callbacks?.onLoad?.(false);
+  }
+
+  return null;
+}
