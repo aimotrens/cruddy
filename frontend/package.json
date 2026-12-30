@@ -22,7 +22,7 @@
     "@tailwindcss/postcss": "4.3.3",
     "@vitejs/plugin-vue": "6.1.2",
     "daisyui": "5.8.3",
-    "postcss": "8.5.30",
+    "postcss": "8.5.35",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
