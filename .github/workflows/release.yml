@@ -45,7 +45,7 @@ jobs:
     - name: go vorbereiten
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
-        go-version: '1.27.3'
+        go-version: '1.27.5'
     - name: impulsar vorbereiten
       uses: aimotrens/impulsar@67dcb42dd352d731241d962dcf4280fb768c040d # main
     - name: Build
